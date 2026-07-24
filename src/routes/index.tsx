@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Choose data source — Pathogen AI" },
       {
         property: "og:description",
-        content: "Upload files, connect an API, or use sample data to power the research workspace.",
+        content: "Upload files, connect an external API, or use the built-in sample dataset to start pathogen AMR analysis.",
       },
     ],
   }),

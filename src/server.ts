@@ -1,5 +1,6 @@
 import "./lib/error-capture";
 
+import { COPILOT_RUNTIME_PATH } from "./lib/copilot-endpoint";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -47,6 +48,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Handled ahead of the router: CopilotKit speaks GraphQL over a single URL
+      // and streams its response, neither of which fits a file-based route. The
+      // import stays dynamic so the runtime is not loaded on server boot.
+      if (new URL(request.url).pathname === COPILOT_RUNTIME_PATH) {
+        const { handleCopilotRequest } = await import("./server/copilot-runtime");
+        return await handleCopilotRequest(request);
+      }
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

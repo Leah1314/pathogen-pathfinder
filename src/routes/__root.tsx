@@ -1,3 +1,4 @@
+import { CopilotKit } from "@copilotkit/react-core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -12,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppSidebar } from "../components/app-sidebar";
+import { COPILOT_RUNTIME_PATH } from "../lib/copilot-endpoint";
 import { WorkspaceProvider } from "../lib/workspace-store";
 
 function NotFoundComponent() {
@@ -94,9 +96,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Choose data source — Pathogen AI" },
-      { name: "twitter:description", content: "Upload files, connect an external API, or use the built-in sample dataset to start pathogen AMR analysis." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c034ceb-7131-4a76-aa44-7b8d9861ad63/id-preview-74caaa96--000f4cfd-f731-47ac-a417-78929de38319.lovable.app-1784921284508.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c034ceb-7131-4a76-aa44-7b8d9861ad63/id-preview-74caaa96--000f4cfd-f731-47ac-a417-78929de38319.lovable.app-1784921284508.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Upload files, connect an external API, or use the built-in sample dataset to start pathogen AMR analysis.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c034ceb-7131-4a76-aa44-7b8d9861ad63/id-preview-74caaa96--000f4cfd-f731-47ac-a417-78929de38319.lovable.app-1784921284508.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c034ceb-7131-4a76-aa44-7b8d9861ad63/id-preview-74caaa96--000f4cfd-f731-47ac-a417-78929de38319.lovable.app-1784921284508.png",
+      },
     ],
     links: [
       {
@@ -142,12 +156,16 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <WorkspaceProvider>
-        <div className="flex min-h-screen w-full bg-background text-foreground">
-          <AppSidebar />
-          <main className="flex-1 min-w-0 animate-fade-in">
-            <Outlet />
-          </main>
-        </div>
+        {/* Inside WorkspaceProvider so any page can publish workspace state to the
+            copilot with useCopilotReadable. Provider only — the chat UI stays ours. */}
+        <CopilotKit runtimeUrl={COPILOT_RUNTIME_PATH}>
+          <div className="flex min-h-screen w-full bg-background text-foreground">
+            <AppSidebar />
+            <main className="flex-1 min-w-0 animate-fade-in">
+              <Outlet />
+            </main>
+          </div>
+        </CopilotKit>
       </WorkspaceProvider>
     </QueryClientProvider>
   );
